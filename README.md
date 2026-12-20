@@ -2,7 +2,6 @@
 
 ![C++ Standard](https://img.shields.io/badge/C++-23-blue.svg)
 [![GitHub license](https://img.shields.io/github/license/clice-io/catter)](https://github.com/clice-io/catter/blob/main/LICENSE)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/clice-io/catter)
 
 > [!WARNING]
 > **Development of `catter` is currently paused, and this repository has been archived as read-only.**
