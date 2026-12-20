@@ -5,7 +5,7 @@ description: Read before committing, opening a PR, or checking on an open one �
 
 # PR Pipeline
 
-Branch (CLAUDE.md) → code → commit → self-review and fixes → checks, with the push and opening beside the box run → watch CI and threads until settled → report ready. Merging needs the maintainer's explicit authorization for this PR.
+Branch (AGENTS.md) → code → commit → self-review and fixes → checks, with the push and opening beside the box run → watch CI and threads until settled → report ready. Merging needs the maintainer's explicit authorization for this PR.
 
 ## Commits and titles
 
@@ -19,7 +19,7 @@ Branch (CLAUDE.md) → code → commit → self-review and fixes → checks, wit
 2. `pixi run -e format format`; `pixi run -e format lint-python` when Python changed; `pixi run -e dev ci-check` (the types and ESLint of `tools/`, `tests/` and the TypeScript SDK, the runner's own tests, and `check-layers`, the includes and imports of `src/`) when TypeScript or C++ changed.
 3. The build and the suites pass on a box (the build skill) and in CI. The two run side by side: push without waiting for the box. Changes to async code, IPC, process handling or shutdown run the `Debug` build too: ASan lives only there (and not in the Windows ARM64 build, nor in the hook payloads). A change to platform code (`#ifdef CATTER_WINDOWS`, `unix/` vs `windows/`, the hook) is verified on a box of each platform it touches.
 4. Read results from a full log, not a pipe: `cmd > /tmp/x.log 2>&1`, then the exit code and the log tail (`error:`, `FAILED`, the suite summaries). `| tail` reports tail's exit code (a failed build looks green), `pipefail` + `| grep error` fails when there is nothing to find. Before running a suite, check the test binary was built after your last source edit (on a box: after your last `box push`) — a pass on a stale binary verifies nothing.
-5. Long runs (`box run` builds and suites, codex) go through Bash `run_in_background`, which notifies on exit — not a detached script polled by timed wake-ups.
+5. Long runs (`box run` builds and suites, codex) run as background tasks that notify on exit — not detached scripts polled by timed wake-ups.
 6. A platform failure is reproduced and fixed on a box of that OS (the build skill).
 
 ## Pushing
@@ -30,15 +30,15 @@ Branch (CLAUDE.md) → code → commit → self-review and fixes → checks, wit
 
 Commit all work first (`git status` clean): the reviewers read `git diff origin/main...HEAD` — never the local `main`, which goes stale.
 
-1. **Opus reviewers, in parallel.** One Opus subagent (`model: "opus"`) per dimension, all launched in one message:
+1. **Subagent reviewers, in parallel.** One subagent (inheriting the current model) per dimension, all launched in one message:
    - correctness — logic errors, edge cases, undefined behavior, coroutine interleavings (cpp-style, "Concurrency & Async");
-   - project rules — CLAUDE.md and the cpp-style skill;
+   - project rules — AGENTS.md and the cpp-style skill;
    - tests — new behavior covered, no existing test broken, skipped or weakened;
    - docs — only when the branch touched `docs/`.
 
    Each prompt names its dimension, the diff command and the rule files to read, and ends with the same fixed text: _Report only defects that lead to a concrete failure scenario — the input or state, and the wrong result it produces — each with file:line. Nothing outside this diff's scope. No refactoring, restructuring or style-preference suggestions. No findings is a valid answer._
 
-2. **codex, in addition — only when it is logged in and has quota.** Run the codex skill's review command in the background beside the Opus reviewers. If `codex login status` fails or the run stops on a usage limit, skip it without mention.
+2. **codex, in addition — only when it is logged in and has quota.** Run the codex skill's review command in the background beside the subagent reviewers. If `codex login status` fails or the run stops on a usage limit, skip it without mention.
 3. Every finding is a hypothesis: confirm it with a probe that fails on the defect before fixing it. Fix everything confirmed and commit; the checks then run on the fixed tree.
 
 ## Opening
@@ -54,9 +54,9 @@ Commit all work first (`git status` clean): the reviewers read `git diff origin/
 A sustained loop, not a single check — a PR typically needs 5-6 rounds of check-and-fix before it is settled. Do not stop at the first green check.
 
 - Cadence: one check every ~30 minutes by default, via timed wake-ups — never background shell loops. CI runs take their own time, and agent reviewers need a while to post after each push; decide the number of rounds from elapsed time and remaining activity.
-- Every check covers BOTH CI status AND unresolved review threads. `python3 .claude/skills/pr/scripts/info.py [N]` prints the PR's state, merge status, check buckets (failing ones with links) and review load on one screen; `comments.py` prints the findings themselves, including those bots post in review bodies instead of threads (the codex connector puts its P2 findings there).
+- Every check covers BOTH CI status AND unresolved review threads. `python3 .agents/skills/pr/scripts/info.py [N]` prints the PR's state, merge status, check buckets (failing ones with links) and review load on one screen; `comments.py` prints the findings themselves, including those bots post in review bodies instead of threads (the codex connector puts its P2 findings there).
 - Threads go through the resolve-comments skill. If it left changes in the worktree: commit them as an ordinary commit and run the checks. A rebase onto a newer `main` (to resolve a conflict) is the only reason to rewrite a PR branch, and it needs the maintainer's approval first.
-- CI failure: reproduce it on a box of the failing platform (the build skill), fix, verify, then push. Digest CI logs through an Opus subagent, not in the main conversation; `gh run view --log` refuses while the run is in progress, `gh api repos/clice-io/catter/actions/jobs/<id>/logs` reads a finished job of a running run. Infrastructure failures — a runner that lost communication, a package download that timed out — are not yours to fix: wait for the run to finish, then `gh run rerun <run-id> --failed` (non-interactive `gh` refuses to pick the run itself).
+- CI failure: reproduce it on a box of the failing platform (the build skill), fix, verify, then push. Digest CI logs through a subagent, not in the main conversation; `gh run view --log` refuses while the run is in progress, `gh api repos/clice-io/catter/actions/jobs/<id>/logs` reads a finished job of a running run. Infrastructure failures — a runner that lost communication, a package download that timed out — are not yours to fix: wait for the run to finish, then `gh run rerun <run-id> --failed` (non-interactive `gh` refuses to pick the run itself).
 - Keep API calls sparse — one batch per check, `sleep 1` between `gh` calls.
 
 ## Done

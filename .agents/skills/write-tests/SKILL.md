@@ -51,7 +51,7 @@ known differences no run showed.
 ## Hard rules
 
 - A weakened assertion, a dropped block or an `except` for a test that
-  fails somewhere is skipping a test (CLAUDE.md). `except: { <platform>: "why" }`
+  fails somewhere is skipping a test (AGENTS.md). `except: { <platform>: "why" }`
   is for a test with no meaning on a platform. A bug stays in the output,
   with `wrong` on its block.
 - No timers, sleeps or polls: a wait is on an event (`catter/timers`

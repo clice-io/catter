@@ -55,13 +55,8 @@ node_modules
 !.pixi/config.toml
 
 # Agent
-*/**/.claude/
-.claude/*
-!.claude/CLAUDE.md
-!.claude/skills/
-/CLAUDE.md
+.claude/
 .codex
-AGENTS.md
 __pycache__/
 
 # Bazel

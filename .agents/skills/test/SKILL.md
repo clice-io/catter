@@ -1,7 +1,6 @@
 ---
 name: test
-description: Run catter's test suites, on a box unless a local run is truly necessary; also how to test on macOS and Windows. Optional args = suite (unit | cases | all, default all), build type (Debug | RelWithDebInfo, default RelWithDebInfo, as the build skill's) and the box id the build ran on. Runs in a forked context; only a digest returns.
-context: fork
+description: Run catter's test suites, on a box unless a local run is truly necessary; also how to test on macOS and Windows. Optional args = suite (unit | cases | all, default all), build type (Debug | RelWithDebInfo, default RelWithDebInfo, as the build skill's) and the box id the build ran on.
 ---
 
 Run the requested suites (default: all) against the requested build type (default `RelWithDebInfo`, the build skill's): the suites run the programs of that type's build, `build/<type>/bin/bin`, so the build must be of the same type and current.
