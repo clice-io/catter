@@ -4,8 +4,10 @@
 [![GitHub license](https://img.shields.io/github/license/clice-io/catter)](https://github.com/clice-io/catter/blob/main/LICENSE)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/clice-io/catter)
 
-> [!IMPORTANT]
-> This project is under active development. Stay tuned for future updates!
+> [!WARNING]
+> **Development of `catter` is currently paused, and this repository has been archived as read-only.**
+>
+> At this stage, its practical value is limited while cross-platform process interception involves too many corner cases. We may resume development in the future depending on circumstances.
 
 ## Motivation
 
