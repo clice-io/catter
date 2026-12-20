@@ -1,7 +1,6 @@
 ---
 name: triage
-description: Use when asked to triage issues — classifies untriaged issues with codex, validates the labels, and returns proposed labels plus an activity digest. Read-only; runs in a forked context.
-context: fork
+description: Use when asked to triage issues — classifies untriaged issues with codex, validates the labels, and returns proposed labels plus an activity digest. Read-only.
 ---
 
 Triage one batch of untriaged issues: issues without the `triaged` marker,
@@ -18,7 +17,7 @@ classification never moves to an unsandboxed agent.
 ## 1. Snapshot
 
 ```bash
-python3 .claude/skills/triage/scripts/snapshot.py
+python3 .agents/skills/triage/scripts/snapshot.py
 ```
 
 Fetches every open untriaged issue (body + comments) into
@@ -44,7 +43,7 @@ systemd-run --user --pipe --wait --collect --same-dir \
   codex exec -m gpt-6-astra -c model_reasoning_effort=xhigh \
   --sandbox read-only \
   -o /tmp/catter-triage/verdicts-N.md \
-  "Read .claude/skills/triage/rules.md, .github/labels.yml, and every
+  "Read .agents/skills/triage/rules.md, .github/labels.yml, and every
 issue file in /tmp/catter-triage/issues/chunk-N/. Work ONLY from these
 local files — no gh, no network. Classify every issue per the rules and
 reply with ONLY the JSON array defined by the rules' output schema." < /dev/null
@@ -61,7 +60,7 @@ exposure).
 ## 3. Validate
 
 ```bash
-python3 .claude/skills/triage/scripts/validate.py /tmp/catter-triage/verdicts-*.md
+python3 .agents/skills/triage/scripts/validate.py /tmp/catter-triage/verdicts-*.md
 ```
 
 A deterministic gate over the model output: every label exists in
@@ -82,13 +81,13 @@ Return to the main conversation:
 - Digest: new issues this week, stale waiting threads (with day counts),
   open/untriaged totals.
 
-Do NOT apply anything in the forked run — the maintainer reviews the
+Do NOT apply anything during classification — the maintainer reviews the
 proposals first.
 
 ## 5. Apply (main conversation, after approval)
 
 ```bash
-python3 .claude/skills/triage/scripts/apply.py /tmp/catter-triage/validated.json \
+python3 .agents/skills/triage/scripts/apply.py /tmp/catter-triage/validated.json \
   [--only N,N | --skip N,N] [--retitle N,N | --retitle all] [--include-closed]
 ```
 

@@ -42,7 +42,7 @@ defending against ghosts.
 ## Files & Organization
 
 - C++23. File names are `snake_case`.
-- Above `support` the code is C++20 modules (CLAUDE.md): `src/command` is
+- Above `support` the code is C++20 modules (AGENTS.md): `src/command` is
   `catter.command`, the rest `catter`. What other files use is declared in
   a partition, `<stem>.cppm`, named by its path:
   `module catter:session.process;`, and under `src/command`
@@ -74,7 +74,7 @@ defending against ghosts.
   and library headers themselves: the payloads import nothing.
 - Includes name the header by its path under `src/`, whatever directory
   includes it: `"support/log.h"`, `"hook/unix/environment.h"`; a directory
-  includes and imports only the layers below it (CLAUDE.md,
+  includes and imports only the layers below it (AGENTS.md,
   `pixi run -e dev check-layers`).
 - Code lives in `namespace catter`, flat as clice's: a namespace of its
   own only for the built-ins (`catter::feature`), `catter`'s program
@@ -212,7 +212,7 @@ of the build, next to that program's own runtime. They:
   conversion to one form is an overload of one name, never one name per
   input type.
 - Doc comments on declarations use `///`; the bar for when to write a
-  comment at all is in CLAUDE.md.
+  comment at all is in AGENTS.md.
 
 ## Words to Use and Avoid
 

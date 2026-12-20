@@ -8,8 +8,8 @@ Handle one round of review comments for the current branch's PR.
 ## Fetch
 
 ```bash
-python3 .claude/skills/pr/scripts/comments.py            # current branch's PR
-python3 .claude/skills/pr/scripts/comments.py <N> --all  # resolved threads too
+python3 .agents/skills/pr/scripts/comments.py            # current branch's PR
+python3 .agents/skills/pr/scripts/comments.py <N> --all  # resolved threads too
 ```
 
 One screen per round: every unresolved thread (all pages, selected by

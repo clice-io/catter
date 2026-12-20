@@ -1,7 +1,6 @@
 ---
 name: build
-description: Build catter and run its unit tests, on a box unless a local build is truly necessary; also how to build for macOS and Windows. Optional args = platform (linux | macos | windows | windows-arm, default linux), build type (Debug | RelWithDebInfo, default RelWithDebInfo) and the caller's box id. Runs in a forked context; only the outcome returns.
-context: fork
+description: Build catter and run its unit tests, on a box unless a local build is truly necessary; also how to build for macOS and Windows. Optional args = platform (linux | macos | windows | windows-arm, default linux), build type (Debug | RelWithDebInfo, default RelWithDebInfo) and the caller's box id.
 ---
 
 Build the project for the requested platform and build type (default: linux, `RelWithDebInfo`), as CI does.
@@ -13,7 +12,7 @@ On a box, not on this machine: this machine hosts every agent's session, and one
 ```bash
 id=$(box up clice-io/catter)                            # ~1 min; only when the caller passed no id
 box push $id                                            # tracked files only: `git add` new ones first
-box run $id 'pixi run -e dev build RelWithDebInfo'      # run_in_background
+box run $id 'pixi run -e dev build RelWithDebInfo'      # run as background task
 ```
 
 The box belongs to the calling session, not to this skill: build on the id the caller passed, or lease one and report its id. Never `box down` it — the session reuses it, warm, for every later push, and an idle box stops by itself after an hour.

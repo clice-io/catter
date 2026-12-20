@@ -74,7 +74,7 @@ new page: copy the en page over the zh one and `review` it). A page added,
 removed or renamed in `docs/en/sidebar.yaml` changes `docs/zh/sidebar.yaml`
 too — the checker reads only the pages. Then fix what autocorrect
 reports, `pixi run -e format format`, `record`, and `check`. For more
-than a page or two, delegate it to an Opus subagent with this skill, so the
+than a page or two, delegate it to a subagent with this skill, so the
 page texts stay out of the main context.
 
 ## What the docs describe

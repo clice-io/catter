@@ -7,7 +7,7 @@ description: Read before running the codex CLI (GPT-6 astra) — the additional 
 
 `codex` is an installed CLI agent backed by GPT-6 astra. Its value is
 independence: it did not write what it reviews. It is optional — an additional
-reviewer beside the Opus reviewers of the pr skill, a second opinion on a
+reviewer beside the subagent reviewers of the pr skill, a second opinion on a
 plan, a debugger, an implementer of a well-scoped task. Use it only when it
 is logged in (`codex login status`) and has quota; when either fails, carry
 on without it and without comment. The one exception is the triage skill,
@@ -47,18 +47,18 @@ codex exec -m gpt-6-astra -c model_reasoning_effort=xhigh \
   format you want (e.g. "numbered findings, each with a minimal
   counterexample"). Codex reads files itself — point at paths instead of
   pasting content.
-- Codex does not auto-load `.claude/` docs — it discovers only `AGENTS.md`,
-  which this repo does not have. Any run that should follow project rules
-  (review, test writing, implementation) must be told in the prompt which
-  rule files to read first, e.g. `.claude/CLAUDE.md` and the cpp-style skill.
+- Codex discovers `AGENTS.md` and `.agents/skills/*/SKILL.md` frontmatter
+  automatically, loading full skill bodies only on demand — still name the
+  rule files to read first in the prompt (e.g. `AGENTS.md` and
+  `.agents/skills/cpp-style/SKILL.md`) so they are always applied.
 
 The review command for the pr skill's self-review loads the repo rules and
-carries the same fixed constraints as the Opus reviewers:
+carries the same fixed constraints as the subagent reviewers:
 
 ```bash
 codex exec -m gpt-6-astra -c model_reasoning_effort=xhigh \
   --dangerously-bypass-approvals-and-sandbox -o /tmp/codex-review-<topic>.md \
-  "Read .claude/CLAUDE.md and .claude/skills/cpp-style/SKILL.md, and apply
+  "Read AGENTS.md and .agents/skills/cpp-style/SKILL.md, and apply
 their rules. Review the changes in 'git diff origin/main...HEAD' for correctness,
 rule violations and test coverage. Report only defects that lead to a
 concrete failure scenario — the input or state, and the wrong result it
@@ -120,21 +120,21 @@ only a fresh session recovers). Rules:
   own git worktree — the main checkout is for analysis-only runs, or edits
   will race with this session's.
 - **Codex builds and runs suites on a box, never on this machine** — its
-  prompt has it read `.claude/skills/build/SKILL.md` first. Never let it
+  prompt has it read `.agents/skills/build/SKILL.md` first. Never let it
   run the suites on a box this session might also run them on: two full
   runs at once slow both. Either codex runs them and you don't, or codex analyzes and you
   verify.
 - **Keep codex's raw output out of the main context.** Progress checks on a
-  background run (log tail, new commits, report landed?) go through an Opus
+  background run (log tail, new commits, report landed?) go through a
   subagent that returns a digest; a codex-authored diff gets the pr skill's
-  Opus reviewers. The main session spot-checks and decides.
+  subagent reviewers. The main session spot-checks and decides.
 
 ## Recipes
 
 - **Plan review**: point it at the doc path; ask for attacks ranked by
   severity, each with a minimal counterexample. Fold confirmed findings back
   into the doc.
-- **Code review**: the review command above, beside the pr skill's Opus
+- **Code review**: the review command above, beside the pr skill's subagent
   reviewers.
 - **Debug**: give the failing test, the repro command, and the suspect area;
   ask for a root-cause hypothesis plus the experiment that would confirm it.

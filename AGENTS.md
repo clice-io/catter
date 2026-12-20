@@ -2,7 +2,7 @@
 
 catter intercepts the processes a build starts and turns them into a compilation database and other analyses (command trees, target trees, build profiles, fake compilation). A hook library injected into the build (`LD_PRELOAD` / `DYLD_INSERT_LIBRARIES` on Unix, DLL injection on Windows) sends every new process through `catter-proxy` on Unix, which asks the `catter` daemon over IPC what to do with the command; on Windows the hook asks the daemon itself and starts the program as it decides. That is the `hook` capture backend, the default of `--capture`; `wrapper` puts shims of the compilers, linkers and archivers before each directory of the build's PATH that has them instead, each `catter-proxy` under the program's name; `eslogger`, on macOS, only observes the build, through Endpoint Security, and `ptrace`, on Linux, only observes it too, tracing its processes as a debugger does; `--from` replays a recorded build.
 
-The detailed rules live in the skills under `.claude/skills/`; each skill's description says when to load it. Load it at that moment — don't work from memory.
+The detailed rules live in the skills under `.agents/skills/`; each skill's description says when to load it. Load it at that moment — don't work from memory.
 
 ## Hard Rules
 
@@ -17,7 +17,7 @@ The detailed rules live in the skills under `.claude/skills/`; each skill's desc
 Distilled from real correction history — these mistakes keep recurring:
 
 - **Read before you write.** The project already has the option tables (`src/command/option`), catter's data and program paths (`src/support/paths.h`) and process helpers (`src/session/process.cppm`), and kotatsu's paths and files (`kotatsu::fs`), process, environment and program search (`kotatsu::sys`), async runtime, IPC peers, option parser and zest — search before adding anything that feels generic. New features copy the structure of 2-3 existing features of the same kind. When unsure whether to extend or create, ask.
-- **Understand and design yourself.** Read the code in order and think in this conversation. A subagent is for a narrow factual lookup — one or two at most — never for a judgment or a design. Mechanical batches (migrations, scans, multi-dimension review) go to Opus subagents (`model: "opus"`) whose prompt fixes the spec and the acceptance criteria.
+- **Understand and design yourself.** Read the code in order and think in this conversation. A subagent is for a narrow factual lookup — one or two at most — never for a judgment or a design. Mechanical batches (migrations, scans, multi-dimension review) go to subagents (inheriting the current model) whose prompt fixes the spec and the acceptance criteria.
 - **Optimize the real scenario.** First ask when the code actually runs and what the user experiences (e.g. the hook and `catter-proxy` run once for every process of a build that may start tens of thousands of them; the daemon starts once per build).
 - **Ask who hits a corner case, and how often.** A rare state a real workflow reaches gets an explicit error that names it, never a silent fallback that guesses; a state no real workflow reaches gets no code and is reported as a known limitation. Unknown compilers, odd arguments and failing build commands are not corner cases: they are ordinary input, and the build under catter behaves as it would without it.
 - **Stay in scope.** A problem outside the task is reported, not fixed.

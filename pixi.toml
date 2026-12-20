@@ -43,7 +43,7 @@ cmd = "build/{{ type }}/bin/bin/unittests.exe && build/{{ type }}/bin/bin/unitte
 check-doc-translations = "node tools/docs/translations.ts check"
 report-doc-translations = "node tools/docs/translations.ts report"
 record-doc-translations = "node tools/docs/translations.ts record"
-review-doc-translations = "node tools/docs/translations.ts review --glossary=.claude/skills/translate-docs/SKILL.md"
+review-doc-translations = "node tools/docs/translations.ts review --glossary=.agents/skills/translate-docs/SKILL.md"
 
 # The unit tests of a build type, on its programs (`build`), with no
 # arguments, as CI runs them.
